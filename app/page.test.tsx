@@ -3,14 +3,18 @@ import { expect, test } from "vitest";
 
 import Home from "@/app/page";
 
-test("홈 화면은 시작 안내 제목과 배포 링크를 보여준다", () => {
+test("홈 화면은 변환기 제목, 주소 입력란, 비활성 변환 버튼, 테마 토글을 보여준다", () => {
   render(<Home />);
 
   expect(
-    screen.getByRole("heading", { level: 1, name: /To get started/i })
+    screen.getByRole("heading", { level: 1, name: "URL을 Markdown으로" })
   ).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /Deploy Now/i })).toHaveAttribute(
-    "href",
-    expect.stringContaining("vercel.com/new")
-  );
+  expect(
+    screen.getByRole("textbox", { name: "웹 페이지 주소" })
+  ).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "변환" })).toBeDisabled();
+  expect(
+    screen.getByRole("button", { name: "다크 모드로 전환" })
+  ).toBeInTheDocument();
+  expect(screen.getByText("변환할 주소를 입력하세요")).toBeInTheDocument();
 });
