@@ -19,6 +19,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 4. 모듈은 공개 API로만 노출된다. 내부는 언제든 바꿀 수 있다.
 5. 공유 코드는 예상만으로 만들지 않는다. 구현에서 실제 중복이 확인되면 아래로 추출한다.
 
+# 결정 계약
+
+현재 유효한 결정은 `docs/decisions/`에 주제별로 있다. 동작이나 구조를 바꾸기 전에 [색인](docs/decisions/README.md)에서 맞닿은 계약을 찾아 읽는다.
+
 # 언어
 
 모든 대화는 한글로 한다. 답변, 질문, 커밋 메시지, PR 문안까지 해당된다.
