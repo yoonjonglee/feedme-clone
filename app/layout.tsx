@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { AuthNav } from "@/features/auth";
 import { THEME_INIT_SCRIPT } from "@/features/theme";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
@@ -33,7 +35,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <header className="border-b">
+          <div className="mx-auto flex w-full max-w-180 items-center justify-between gap-3 px-4 py-2 text-sm">
+            <Link href="/" className="font-medium">
+              홈
+            </Link>
+            <AuthNav />
+          </div>
+        </header>
+        {children}
+      </body>
     </html>
   );
 }
