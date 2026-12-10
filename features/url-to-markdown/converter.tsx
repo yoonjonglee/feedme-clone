@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { XIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,12 @@ type View =
   | { phase: "error"; error: ConvertError };
 
 /** URL 입력 → 변환 → 결과 확인 → 내보내기가 모두 이뤄지는 단일 화면. */
-export function Converter() {
+export function Converter({
+  resultAction,
+}: {
+  /** 변환 결과마다 내보내기 영역에 끼워 넣을 동작. 새 결과마다 처음 상태로 다시 그려진다. */
+  resultAction?: (page: ConvertedPage) => ReactNode;
+} = {}) {
   const [url, setUrl] = useState("");
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [view, setView] = useState<View>({ phase: "idle" });
@@ -125,6 +130,7 @@ export function Converter() {
           page={view.page}
           prompt={prompt}
           onPromptChange={setPrompt}
+          action={resultAction?.(view.page)}
         />
       )}
     </div>

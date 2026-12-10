@@ -1,7 +1,11 @@
 import { ThemeToggle } from "@/features/theme";
-import { Converter } from "@/features/url-to-markdown";
+import { getCurrentUser } from "@/lib/supabase/server";
 
-export default function Home() {
+import { HomeConverter } from "./home-converter";
+
+export default async function Home() {
+  const user = await getCurrentUser();
+
   return (
     <main className="mx-auto flex w-full max-w-180 flex-1 flex-col gap-5 px-4 py-5 pb-12 text-sm leading-relaxed break-keep wrap-anywhere">
       <header className="flex items-start justify-between gap-3">
@@ -15,7 +19,7 @@ export default function Home() {
         </div>
         <ThemeToggle />
       </header>
-      <Converter />
+      <HomeConverter signedIn={!!user} />
     </main>
   );
 }

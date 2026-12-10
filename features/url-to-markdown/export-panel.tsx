@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, use, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   CheckIcon,
   CircleAlertIcon,
@@ -31,7 +31,17 @@ const LLM_SERVICES = [
   { name: "Claude", href: "https://claude.ai/new" },
 ] as const;
 
-type Feedback = { ok: boolean; message: string };
+type Feedback = { ok: boolean; message: ReactNode };
+
+/** 내보내기 안내를 띄운다. persist면 다음 안내가 올 때까지 남는다. */
+export type Notify = (feedback: Feedback, options?: { persist?: boolean }) => void;
+
+const NotifyContext = createContext<Notify>(() => {});
+
+/** 내보내기 영역에 끼워 넣은 동작이 같은 안내 줄을 쓰게 한다. */
+export function useExportNotify(): Notify {
+  return use(NotifyContext);
+}
 
 async function copyToClipboard(text: string): Promise<boolean> {
   try {
@@ -49,20 +59,26 @@ export function ExportPanel({
   page,
   prompt,
   onPromptChange,
+  action,
 }: {
   page: ConvertedPage;
   prompt: PromptSelection;
   onPromptChange: (prompt: PromptSelection) => void;
+  /** 상위에서 끼워 넣는 추가 동작. 복사하기·.md 다운로드 묶음 끝에 놓인다. */
+  action?: ReactNode;
 }) {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  function notify(next: Feedback, ms: number) {
+  function notify(next: Feedback, ms: number | null) {
     clearTimeout(timer.current);
     setFeedback(next);
-    timer.current = setTimeout(() => setFeedback(null), ms);
+    if (ms !== null) timer.current = setTimeout(() => setFeedback(null), ms);
   }
+
+  const notifyFromAction: Notify = (next, options) =>
+    notify(next, options?.persist ? null : 3000);
 
   const exportText = buildExportText(page);
 
@@ -169,6 +185,7 @@ export function ExportPanel({
             <DownloadIcon data-icon="inline-start" />
             .md 다운로드
           </Button>
+          <NotifyContext value={notifyFromAction}>{action}</NotifyContext>
         </ButtonGroup>
         <ButtonGroup>
           {LLM_SERVICES.map((service) => (

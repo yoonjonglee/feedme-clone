@@ -1,10 +1,13 @@
 import { render, screen } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 
 import Home from "@/app/page";
 
-test("홈 화면은 변환기 제목, 주소 입력란, 비활성 변환 버튼, 테마 토글을 보여준다", () => {
-  render(<Home />);
+// Home reads the session on the server; render its resolved output signed out.
+vi.mock("@/lib/supabase/server", () => ({ getCurrentUser: async () => null }));
+
+test("홈 화면은 변환기 제목, 주소 입력란, 비활성 변환 버튼, 테마 토글을 보여준다", async () => {
+  render(await Home());
 
   expect(
     screen.getByRole("heading", { level: 1, name: "URL을 Markdown으로" })

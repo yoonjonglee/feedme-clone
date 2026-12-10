@@ -2,6 +2,8 @@ import { ExternalLinkIcon } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
+import type { ReactNode } from "react";
+
 import { ExportPanel } from "./export-panel";
 import { MarkdownBody } from "./markdown-body";
 import type { PromptSelection } from "./prompts";
@@ -13,10 +15,15 @@ export function ResultCard({
   page,
   prompt,
   onPromptChange,
+  action,
+  note,
 }: {
   page: ConvertedPage;
   prompt: PromptSelection;
   onPromptChange: (prompt: PromptSelection) => void;
+  action?: ReactNode;
+  /** 헤더 아래에 한 줄 더 붙는 보조 정보(예: 저장 시각). */
+  note?: string;
 }) {
   return (
     <Card className="gap-0 py-0 [--card-spacing:--spacing(4)] sm:[--card-spacing:--spacing(5)]">
@@ -45,11 +52,13 @@ export function ResultCard({
             <ExternalLinkIcon className="size-3" aria-hidden="true" />
           </a>
         </div>
+        {note && <p className="mt-0.5 text-[13px] text-muted-foreground">{note}</p>}
       </CardHeader>
       <ExportPanel
         page={page}
         prompt={prompt}
         onPromptChange={onPromptChange}
+        action={action}
       />
       <CardContent className="pt-5 pb-7">
         <MarkdownBody markdown={page.markdown} />
